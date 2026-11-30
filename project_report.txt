@@ -1,0 +1,205 @@
+PROJECT REPORT: a_bottle_bokeh
+Date: 2026-11-30
+==============================================================================
+
+1. OVERVIEW
+------------------------------------------------------------------------------
+A small one-page Bottle web app for logging personal events (eat, drink,
+sleep, ...) with one tap, backed by SQLite, served with gunicorn.
+
+Main page: /recicle
+  - A grid of big buttons, one per event.
+  - Tapping a button records a "pin" (event + timestamp) for the logged-in user.
+  - A table below lists the user's pins from today and yesterday (UTC+8),
+    newest first.
+  - The page updates in place (no reload). The latest event's button is
+    marked with an outline and a slow breathing glow.
+  - Login, logout, and a language switcher (English / Chinese).
+
+Stack: Python, Bottle, SQLite (sqlite3), gunicorn, SimpleTemplate, plain
+CSS and one small JavaScript file. No other dependencies.
+
+
+2. FILE LAYOUT (as built so far)
+------------------------------------------------------------------------------
+  app.py (or your main file)   routes and helpers
+  z_database.py                get_db(), init_db(), schema, seed_events()
+  auth.py                      password hashing, session helpers
+  i18n.py                      translations, language picker
+  add_user.py                  command-line script to create/update users
+  static/style.css             all styling
+  static/app.js                background (fetch) button presses
+  views/recicle.tpl            main page
+  views/_content.tpl           buttons + table (also returned as a fragment)
+  views/_lang.tpl              language switcher links
+  views/login.tpl              login page
+  _test/test_i18n.py           i18n tests (35 passing)
+  pytest.ini                   pythonpath = . , testpaths = _test
+
+
+3. DATABASE
+------------------------------------------------------------------------------
+File: app.db (SQLite)
+
+  users        id, name, email (unique), password_hash
+  events       id, name (unique)
+  event_pins   id, event_id -> events, user_id -> users,
+               recorded_at (default CURRENT_TIMESTAMP, stored in UTC)
+  sessions     token (primary key), user_id -> users, expires_at
+
+Seeded events: eat, drink, pee, poop, sleep, drug, exercise, play, study,
+drive. (Ids 6-10 are missing; that is normal with AUTOINCREMENT.)
+
+Design points:
+  - get_db() is a @contextmanager: it enables PRAGMA foreign_keys per
+    connection, commits on success, rolls back on any exception, and always
+    closes the connection.
+  - Schema is created with executescript(); a small add_column_if_missing()
+    migration adds password_hash to an existing users table (uses
+    PRAGMA table_info).
+  - One connection per request, one transaction per route. Redirects and
+    template rendering happen outside the "with" block so a rendering error
+    or the redirect exception cannot roll back a saved pin.
+  - Timestamps are stored in UTC and converted for display in SQL with
+    datetime(recorded_at, '+8 hours').
+
+
+4. ROUTES
+------------------------------------------------------------------------------
+  GET  /recicle         page; redirects to /login when there is no session
+  POST /recicle         records a pin for the logged-in user
+                          - background request (header X-Requested-With:
+                            fetch): returns the HTML fragment (_content),
+                            or 401 "Session expired" if not logged in
+                          - plain form post: redirects back (Post/Redirect/Get)
+  GET  /login           login form (shows a notice if ?expired=1)
+  POST /login           checks credentials, sets the session cookie
+  POST /logout          deletes the session row and cookie
+  GET  /lang/<code>     sets the lang cookie, redirects to a fixed path
+  GET  /static/<path>   serves static files
+
+Helpers: current_user(), load_page(), wants_fragment(), get_lang(),
+render().
+
+Notes:
+  - Bottle's redirect() sends 303 See Other for HTTP/1.1 clients (not 302).
+  - Run command: gunicorn app:application --bind 127.0.0.1:8000 --reload
+    ("application = create_app()" must be a Bottle instance, not the factory
+    function; gunicorn calls it with (environ, start_response)).
+
+
+5. FRONTEND
+------------------------------------------------------------------------------
+Templates (SimpleTemplate): full HTML structure with doctype, charset,
+viewport, title, and <html lang> (zh-CN for Chinese). All user-facing text
+goes through t(...); event names go through label(...).
+
+CSS (static/style.css), phone-first:
+  - Two-column grid of large raised buttons (small radius, modest depth).
+  - Light/dark mode via CSS variables and prefers-color-scheme.
+  - Native CSS nesting.
+  - Latest event button: outline plus a slow "breathe" glow animation
+    (box-shadow via color-mix), disabled for prefers-reduced-motion.
+  - Compact two-column table, muted timestamps, notice/error styles,
+    quiet logout button, language switcher.
+
+JavaScript (static/app.js):
+  - Intercepts the form submit, disables the tapped button during the
+    request (prevents double taps), POSTs with fetch and swaps the returned
+    HTML into #content.
+  - 401 response: redirects to /login?expired=1 (login page shows a
+    translated "session expired" notice).
+  - Other failures: alert with a translated message read from
+    data-save-failed on #content.
+  - If JavaScript is unavailable, the plain form still works.
+
+
+6. AUTHENTICATION (steps 1-5 complete)
+------------------------------------------------------------------------------
+  - Passwords: hashlib.scrypt (N=2**14, r=8, p=1), random 16-byte salt,
+    settings stored inside each hash string, constant-time comparison.
+    Admin cannot read passwords; they can only be reset.
+  - add_user.py NAME EMAIL: prompts for the password (getpass), creates the
+    user or updates name/password if the email exists. Emails are lowercased.
+  - Sessions: random token (secrets.token_urlsafe(32)) stored in the
+    sessions table, 30-day expiry, expired rows purged at login.
+  - Cookie "session": HttpOnly, SameSite=Lax, Path=/, Max-Age 30 days,
+    Secure only when the request is HTTPS.
+  - Login failures: same message for wrong password and unknown email;
+    a dummy hash makes timing similar for unknown emails.
+  - Pins are filtered by the logged-in user's id; USER_ID constant removed.
+  - Verified manually with curl: 303 to /login without a cookie, login sets
+    the cookie, page returns 200 with it, background POST without a cookie
+    returns 401, and deleting rows from sessions logs the browser out with
+    the expired notice.
+  - Decided to skip login-attempt limiting for now.
+
+
+7. LOCALIZATION (steps 1-6 complete; Chinese added)
+------------------------------------------------------------------------------
+  - i18n.py: STRINGS tables for en and zh, t(lang, key) with fallback to
+    English then to the key, pick_language(cookie, accept_language)
+    (cookie > Accept-Language with q-weights > English), LANG_NAMES.
+  - Event names stay language-neutral in the database; EVENT_LABELS maps
+    them to Chinese (eat=吃饭, drink=喝水, pee=小便, poop=大便,
+    sleep=睡觉, drug=吃药, exercise=运动, play=玩, study=学习,
+    drive=开车). Unknown events fall back to the stored name.
+  - render() passes lang, t, label, and lang_names to every template,
+    including the background fragment.
+  - Language switcher: /lang/<code> sets a one-year cookie; the redirect
+    target comes from a fixed table (no open redirect).
+  - Time column label changed from "CST" to "UTC+8" to avoid ambiguity.
+  - Japanese is not added yet (needs one more STRINGS table and
+    EVENT_LABELS entry).
+
+
+8. TESTING
+------------------------------------------------------------------------------
+Done:
+  - _test/test_i18n.py: 35 tests passing (table parity across languages,
+    no empty strings, t() fallbacks and placeholders, 14 pick_language
+    cases, event_label behavior, all seeded events have Chinese labels).
+
+Not done yet:
+  - Auth helper tests: hash/verify, salt uniqueness, malformed hashes.
+  - Session helper tests: create, lookup, expiry, delete, purge.
+  - Route tests with WebTest and a temporary database: guard (302/303 vs
+    401), login/logout, pins per user, two-day window, language cookie,
+    safe ?next=, translated pages and fragment.
+  - Needed first: the name of the database path variable in z_database.py,
+    so a fixture can point tests at a temporary file.
+  - The earlier JSON-based tests (/users and /events routes) no longer
+    match the current app and should be removed or rewritten.
+
+
+9. HOSTING NOTES (discussed, nothing decided)
+------------------------------------------------------------------------------
+  - Render free tier: sleeps after inactivity, ephemeral disk, outbound SMTP
+    blocked.
+  - PythonAnywhere free tier: outbound allowlist, persistent disk, 512 MiB,
+    100 CPU seconds, 1 web app with monthly renewal; new free accounts
+    lack MySQL and scheduled tasks. SQLite works there.
+  - A small KVM VPS gives the most control. Use HTTPS if the app is
+    reachable from the internet, since passwords are otherwise sent in
+    plain text.
+  - pandas is not used by the app yet.
+
+
+10. REMAINING / SUGGESTED NEXT STEPS
+------------------------------------------------------------------------------
+  1. Write the remaining tests (auth helpers, sessions, routes).
+  2. Optional: add Japanese (one STRINGS table, one EVENT_LABELS entry,
+     update LANG_NAMES and the parity test).
+  3. Optional: store a hash of the session token instead of the raw token.
+  4. Optional: failed-login limiting, if the app is exposed beyond a
+     trusted network.
+  5. Choose a host and put it behind HTTPS before real use.
+
+
+11. HOUSEKEEPING REMINDERS
+------------------------------------------------------------------------------
+  - A real password was pasted into the chat during curl testing. Change it
+    with: python add_user.py NAME EMAIL
+  - Delete jar.txt (curl cookie jar) after testing; it holds a session token.
+  - Add tmp_test/ (if used) and jar.txt to .gitignore.
+  - Keep a backup copy of app.db; it is a single file.

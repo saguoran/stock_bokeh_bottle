@@ -151,3 +151,19 @@ button.logout {
 
   &:active { transform: none; box-shadow: none; }
 }
+
+.notice {
+  padding: 0.7rem 0.9rem;
+  color: var(--text);
+  background: var(--card);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.lang {
+  text-align: right;
+  font-size: 0.9rem;
+
+  & a, & strong { margin-left: 0.8rem; }
+  & a { color: var(--muted); }
+}

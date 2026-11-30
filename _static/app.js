@@ -12,11 +12,11 @@ content.addEventListener("submit", async (ev) => {
       headers: { "X-Requested-With": "fetch" },
       body: new URLSearchParams({ event_id: btn.value }),
     });
-    if (res.status === 401) { location.href = "/login"; return; }
+    if (res.status === 401) { location.href = "/login?expired=1"; return; }
     if (!res.ok) throw new Error(res.status);
     content.innerHTML = await res.text();  // fresh buttons come back enabled
-  } catch (err) {
-    btn.disabled = false;
-    alert("Could not save. Try again.");
-  }
+ } catch (err) {
+  btn.disabled = false;
+  alert(content.dataset.saveFailed);
+}
 });

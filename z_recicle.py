@@ -6,11 +6,26 @@ from z_database import get_db
 # Hashed once at startup, so an unknown email costs the same time as a wrong password
 DUMMY_HASH = hash_password("not-a-real-password")
 
+import z_i18n
 
+NEXT_PATHS = {"recicle": "/recicle", "login": "/login"}
+
+@get("/lang/<code>")
+def set_lang(code):
+    if code in z_i18n.SUPPORTED:
+        response.set_cookie(
+            "lang", code,
+            max_age=365 * 86400,
+            path="/",
+            httponly=True,
+            samesite="Lax",
+        )
+    redirect(NEXT_PATHS.get(request.query.get("next"), "/recicle"))
 
 @get("/login")
 def login_form():
-    return template("login", error=None, email="")
+    notice = z_i18n.t(get_lang(), "expired") if request.query.get("expired") else None
+    return render("login", error=None, email="", notice=notice)
 
 
 @post("/login")
@@ -32,7 +47,7 @@ def login_submit():
 
     if token is None:
         response.status = 401
-        return template("login", error="Wrong email or password.", email=email)
+        return render("login", error=z_i18n.t(get_lang(), "bad_login"), email=email, notice=None)
 
     response.set_cookie(
         "session", token,
@@ -57,6 +72,22 @@ def logout():
 def wants_fragment():
     return request.headers.get("X-Requested-With") == "fetch"
 
+def get_lang():
+    return z_i18n.pick_language(
+        request.get_cookie("lang"),
+        request.headers.get("Accept-Language"),
+    )
+
+def render(name, **ctx):
+    lang = get_lang()
+    return template(
+        name,
+        lang=lang,
+        lang_names=tuple(z_i18n.LANG_NAMES.items()),
+        t=lambda key, **kw: z_i18n.t(lang, key, **kw),
+        label=lambda ev: z_i18n.event_label(lang, ev),
+        **ctx,
+    )
 
 def current_user(conn):
     return get_session_user(conn, request.get_cookie("session"))
@@ -84,7 +115,7 @@ def page():
             events, pins = load_page(conn, user["id"])
     if not user:
         redirect("/login")      # outside the with block, as before
-    return template("recicle", user=user, events=events, pins=pins)
+    return render("recicle", user=user, events=events, pins=pins)
 
 
 @post("/recicle")
@@ -106,19 +137,28 @@ def pin():
             return "Session expired"
         redirect("/login")
     if fragment:
-        return template("_content", events=events, pins=pins)
+        return render("_content", events=events, pins=pins)
     redirect("/recicle")
 
 
 # curl -i http://127.0.0.1:8000/recicle
 # # 302 to /login
 
-# curl -i -c jar.txt -d "email=me@example.com&password=YOURPASS" http://127.0.0.1:8000/login
+# curl -i -c jar.txt -d "email=saguoran@163.com&password=jkl8789++" http://127.0.0.1:8000/login 
+
+
+# curl -i -c jar.txt \
+#   --data-urlencode "email=saguoran@163.com" \
+#   --data-urlencode "password=jkl8789++" \
+#   http://127.0.0.1:8000/login
+# --data-urlencode escapes special characters for you, so + is sent as %2B.
+
 # curl -i -b jar.txt http://127.0.0.1:8000/recicle
 # # 200 with the page
 
+# Command 4: press a button, without the cookie
 # curl -i -X POST -H "X-Requested-With: fetch" -d event_id=1 http://127.0.0.1:8000/recicle
 # # 401
-
+# Command 4: press a button, with the cookie
 # curl -i -b jar.txt -X POST -H "X-Requested-With: fetch" -d event_id=1 http://127.0.0.1:8000/recicle
 # # 200 with the HTML fragment
