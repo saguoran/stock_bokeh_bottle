@@ -1,0 +1,28 @@
+:root {
+    /* Colors */
+    --primary: #3b82f6;
+    --secondary: #64748b;
+    --background: #f8fafc;
+    --text: #1e293b;
+    --border: #e2e8f0;
+
+    /* Spacing */
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+
+    /* Other */
+    --radius: 8px;
+    --font-family: Arial, sans-serif;
+
+    --default-font-size: 26px;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: var(--default-font-size);
+}
+
+li {
+    padding: var(--spacing-md);
+}
