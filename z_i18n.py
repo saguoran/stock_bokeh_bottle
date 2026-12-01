@@ -2,6 +2,44 @@ SUPPORTED = ("en", "zh")
 LANG_NAMES = {"en": "EN", "zh": "中文"}
 DEFAULT = "en"
 
+
+MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def format_date(lang, iso_date):
+    """'2026-11-27' -> 'Nov 27' (en) or '11月27日' (zh). The year is dropped."""
+    _, month, day = (int(part) for part in iso_date.split("-"))
+    if lang == "zh":
+        return f"{month}月{day}日"
+    return f"{MONTHS_EN[month - 1]} {day}"
+
+
+def format_time(lang, clock):
+    """'14:50:09' -> '02:50pm' (en) or '下午02:50' (zh). Seconds are dropped."""
+    hour, minute, second = int(clock[0:2]), int(clock[3:5]), int(clock[6:8])
+    hour12 = hour % 12 or 12
+    if lang == "zh":
+        return f"{'上午' if hour < 12 else '下午'}{hour12:02d}:{minute:02d}:{second:02d}"
+    return f"{hour12:02d}:{minute:02d}:{second:02d}{'am' if hour < 12 else 'pm'}"
+
+
+def group_by_day(rows):
+    """Group rows (oldest first) by local date.
+
+    Each row needs "local_time" ('YYYY-MM-DD HH:MM:SS') and "event".
+    Returns [{"date": "2026-11-27", "rows": [{"event": ..., "time": "HH:MM:SS"}]}].
+    """
+    days = []
+    for r in rows:
+        day, clock = r["local_time"].split(" ")
+        if not days or days[-1]["date"] != day:
+            days.append({"date": day, "rows": []})
+        days[-1]["rows"].append({"event": r["event"], "time": clock})
+    return days
+
+
+
 STRINGS = {
     "en": {
         "heading": "Events",
@@ -15,9 +53,11 @@ STRINGS = {
         "bad_login": "Wrong email or password.",
         "expired": "Your session expired. Please log in again.",
         "save_failed": "Could not save. Try again.",
+"empty": "No recent pins.",
+"jump": "⬇️ Jump to bottom ⬇️",
     },
     "zh": {
-        "heading": "事件",
+        "heading": "事件簿",
         "recent": "最近记录",
         "col_event": "事件",
         "col_time": "时间 (UTC+8)",
@@ -28,6 +68,8 @@ STRINGS = {
         "bad_login": "邮箱或密码错误。",
         "expired": "登录已过期，请重新登录。",
         "save_failed": "保存失败，请重试。",
+"empty": "最近还没有记录。",
+"jump": "⬇️ 跳到底部 ⬇️",
     },
 }
 

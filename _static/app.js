@@ -1,11 +1,29 @@
 const content = document.getElementById("content");
+const jump = document.getElementById("jump");
+
+let observer = null;
+function watchButtons() {
+  if (!("IntersectionObserver" in window)) return;
+  if (observer) observer.disconnect();
+  const el = document.getElementById("buttons");
+  if (!el) return;
+  observer = new IntersectionObserver(([entry]) => {
+    jump.hidden = entry.isIntersecting;
+  });
+  observer.observe(el);
+}
+
+jump.addEventListener("click", (ev) => {
+  ev.preventDefault();
+  document.getElementById("buttons").scrollIntoView({ behavior: "smooth", block: "end" });
+});
 
 content.addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const btn = ev.submitter;
   if (!btn || btn.disabled) return;
 
-  btn.disabled = true;  // blocks double taps while the request runs
+  btn.disabled = true;
   try {
     const res = await fetch("/recicle", {
       method: "POST",
@@ -14,9 +32,14 @@ content.addEventListener("submit", async (ev) => {
     });
     if (res.status === 401) { location.href = "/login?expired=1"; return; }
     if (!res.ok) throw new Error(res.status);
-    content.innerHTML = await res.text();  // fresh buttons come back enabled
- } catch (err) {
-  btn.disabled = false;
-  alert(content.dataset.saveFailed);
-}
+
+    content.innerHTML = await res.text();
+    watchButtons();                                  // watch the new #buttons
+    document.getElementById("buttons").scrollIntoView({ behavior: "instant", block: "end" });
+  } catch (err) {
+    btn.disabled = false;
+    alert(content.dataset.saveFailed);
+  }
 });
+
+watchButtons();

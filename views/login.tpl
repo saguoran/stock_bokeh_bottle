@@ -2,7 +2,7 @@
 <html lang="{{'zh-CN' if lang == 'zh' else lang}}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{t('login')}}</title>
   <link rel="stylesheet" href="/static/recicle.css">
 </head>

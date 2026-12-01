@@ -85,6 +85,8 @@ def render(name, **ctx):
         lang=lang,
         lang_names=tuple(z_i18n.LANG_NAMES.items()),
         t=lambda key, **kw: z_i18n.t(lang, key, **kw),
+        fdate=lambda d: z_i18n.format_date(lang, d),
+        ftime=lambda c: z_i18n.format_time(lang, c),
         label=lambda ev: z_i18n.event_label(lang, ev),
         **ctx,
     )
@@ -96,15 +98,14 @@ def load_page(conn, user_id):
     events = conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()
     pins = conn.execute(
         """SELECT e.name AS event,
-                  datetime(p.recorded_at, '+8 hours') AS recorded_at
-           FROM event_pins p JOIN events e ON e.id = p.event_id
-           WHERE p.user_id = ?
-             AND datetime(p.recorded_at, '+8 hours')
-                 >= date('now', '+8 hours', '-1 day')
-           ORDER BY p.id DESC""",
+              datetime(p.recorded_at, '+8 hours') AS local_time
+       FROM event_pins p JOIN events e ON e.id = p.event_id
+       WHERE p.user_id = ?
+         AND date(p.recorded_at, '+8 hours') >= date('now', '+8 hours', '-3 days')
+           ORDER BY p.recorded_at ASC""",
         (user_id,),
     ).fetchall()
-    return events, pins
+    return events, z_i18n.group_by_day(pins)
 
 
 @get("/recicle")
@@ -115,7 +116,7 @@ def page():
             events, pins = load_page(conn, user["id"])
     if not user:
         redirect("/login")      # outside the with block, as before
-    return render("recicle", user=user, events=events, pins=pins)
+    return render("recicle", user=user, events=events, days=pins)
 
 
 @post("/recicle")
@@ -129,7 +130,7 @@ def pin():
                 (request.forms.get("event_id", type=int), user["id"]),
             )
             if fragment:
-                events, pins = load_page(conn, user["id"])
+                events, days = load_page(conn, user["id"])
 
     if not user:
         if fragment:
@@ -137,7 +138,7 @@ def pin():
             return "Session expired"
         redirect("/login")
     if fragment:
-        return render("_content", events=events, pins=pins)
+        return render("_content", events=events, days=days)
     redirect("/recicle")
 
 
