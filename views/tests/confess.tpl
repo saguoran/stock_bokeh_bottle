@@ -1,10 +1,4 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>RE:cicle Confess</title>
-  <link rel="stylesheet" href="/static/recicle.css">
-</head>
-<body>
+% rebase('_base.tpl', title='RE:cicle Confess',)
     <main>
     <h1>The prison of my own sin, RE:cicle, will Record my life! This site's main goal is to fix my ADHD.</h1>
     
@@ -34,5 +28,3 @@
     <h1>Ultimate Goal</h1>
     <blockquote>Break my endless vicious cycles.</blockquote>
     </main>
-</body>
-</html>

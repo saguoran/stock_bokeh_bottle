@@ -56,6 +56,7 @@ STRINGS = {
         "save_failed": "Could not save. Try again.",
 "empty": "No recent pins.",
 "jump": "⬇️ Jump to bottom ⬇️",
+"loading": "Working on it...",
     },
     "zh": {
         "heading": "事件簿",
@@ -72,6 +73,7 @@ STRINGS = {
         "save_failed": "保存失败，请重试。",
 "empty": "最近还没有记录。",
 "jump": "⬇️ 跳到底部 ⬇️",
+"loading": "加载中...",
     },
 }
 

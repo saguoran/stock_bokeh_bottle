@@ -17,6 +17,7 @@ def create_app(db_path="app.db"):
     import z_database 
     z_database.DATABASE = db_path
     # import z_user_routes
+    import z_test_routes
     import z_recicle
     # import a_chatgpt_macd
     @route("/static/<filepath:path>")

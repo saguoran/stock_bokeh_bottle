@@ -22,11 +22,6 @@ def set_lang(code):
     redirect(NEXT_PATHS.get(request.query.get("next"), "/recicle"))
 
 
-
-@get("/confess")
-def confess():
-    return template("confess")
-
 @get("/login")
 def login_form():
     notice = z_i18n.t(get_lang(), "expired") if request.query.get("expired") else None

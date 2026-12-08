@@ -22,7 +22,6 @@ jump.addEventListener("click", (ev) => {
 
 content.addEventListener("submit", async (ev) => {
   overlay.removeAttribute("disabled");
-  debugger;
   ev.preventDefault();
   const btn = ev.submitter;
   if (!btn || btn.disabled) return;
@@ -48,4 +47,20 @@ content.addEventListener("submit", async (ev) => {
   }
 });
 
+  form.addEventListener("submit", (ev) => {
+    if (form.dataset.busy) {          // second submit: block it
+      ev.preventDefault();
+      return;
+    }
+    form.dataset.busy = "1";
+    btn.disabled = true;
+  });
+
+  // iOS Safari back/forward cache can restore the page with the button still disabled
+  window.addEventListener("pageshow", (ev) => {
+    if (ev.persisted) {
+      delete form.dataset.busy;
+      btn.disabled = false;
+    }
+  });
 watchButtons();

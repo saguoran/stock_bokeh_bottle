@@ -93,7 +93,7 @@ input{
 }
 
 main{
-    padding: 3rem 1rem;
+    padding: 1rem 1rem 3rem 1rem;
     p{
         padding: 1rem 0;
     }
@@ -127,7 +127,40 @@ blockquote{
     height: 100%;
     width: 100%;
     background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
     &[disabled]{
         display: none;
     }
+}
+
+.runner {
+  --scale: 10;                    /* change this: 2, 3 or 4 */
+  --cw: 40px;                    /* one frame's width in the strip */
+  --ch: 35px;                    /* one frame's height */
+
+  width:  calc(var(--cw) * var(--scale));
+  height: calc(var(--ch) * var(--scale));
+
+  background-image: url("/static/fubuki-run-strip.png");
+  background-repeat: no-repeat;
+  background-position: 0 0;                          /* first frame only, for now */
+  background-size: calc(var(--cw) * 6 * var(--scale)) calc(var(--ch) * var(--scale));
+
+  image-rendering: pixelated;                        /* Chrome, Edge, Firefox, Safari */
+
+    --speed: .7s;                  /* time for one full loop of 6 frames */
+
+  animation: run var(--speed) steps(6) infinite;
+}
+
+@keyframes run {
+  from { background-position-x: 0; }
+  to   { background-position-x: calc(var(--cw) * -6 * var(--scale)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runner { animation: none; }   /* stays on frame 1 */
 }
