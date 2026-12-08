@@ -6,4 +6,5 @@ gunicorn app:application \
   --log-level debug \
   --access-logfile - \
   --error-logfile -
-```
+``` 
+zip -r archive app.py z_auth.py z_database.py z_db_add_user.py z_i18n.py z_recicle.py z_user_routes.py views static

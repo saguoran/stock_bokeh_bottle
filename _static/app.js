@@ -1,5 +1,7 @@
 const content = document.getElementById("content");
 const jump = document.getElementById("jump");
+const overlay = document.getElementById("overlay");
+
 
 let observer = null;
 function watchButtons() {
@@ -19,6 +21,8 @@ jump.addEventListener("click", (ev) => {
 });
 
 content.addEventListener("submit", async (ev) => {
+  overlay.removeAttribute("disabled");
+  debugger;
   ev.preventDefault();
   const btn = ev.submitter;
   if (!btn || btn.disabled) return;
@@ -39,6 +43,8 @@ content.addEventListener("submit", async (ev) => {
   } catch (err) {
     btn.disabled = false;
     alert(content.dataset.saveFailed);
+  } finally {
+    overlay.setAttribute("disabled", "");
   }
 });
 

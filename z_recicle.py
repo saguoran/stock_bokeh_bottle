@@ -5,7 +5,6 @@ from z_auth import (hash_password, verify_password, create_session,
 from z_database import get_db
 # Hashed once at startup, so an unknown email costs the same time as a wrong password
 DUMMY_HASH = hash_password("not-a-real-password")
-
 import z_i18n
 
 NEXT_PATHS = {"recicle": "/recicle", "login": "/login"}
@@ -22,20 +21,27 @@ def set_lang(code):
         )
     redirect(NEXT_PATHS.get(request.query.get("next"), "/recicle"))
 
+
+
+@get("/confess")
+def confess():
+    return template("confess")
+
 @get("/login")
 def login_form():
     notice = z_i18n.t(get_lang(), "expired") if request.query.get("expired") else None
-    return render("login", error=None, email="", notice=notice)
+    return render("login", error=None, username="", notice=notice)
 
 
 @post("/login")
 def login_submit():
-    email = (request.forms.get("email") or "").strip().lower()
+    username = (request.forms.get("username") or "").strip().lower()
+    print(username)
     password = request.forms.get("password") or ""
 
     with get_db() as conn:
         user = conn.execute(
-            "SELECT id, password_hash FROM users WHERE email = ?", (email,)
+            "SELECT id, password_hash FROM users WHERE email = ?", (username,)
         ).fetchone()
         ok = verify_password(password, user["password_hash"] if user else DUMMY_HASH)
 
@@ -47,7 +53,7 @@ def login_submit():
 
     if token is None:
         response.status = 401
-        return render("login", error=z_i18n.t(get_lang(), "bad_login"), email=email, notice=None)
+        return render("login", error=z_i18n.t(get_lang(), "bad_login"), username=username, notice=None)
 
     response.set_cookie(
         "session", token,

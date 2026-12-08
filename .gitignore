@@ -1,2 +1,4 @@
+*.zip
+*.db
 .venv
 __pycache__

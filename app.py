@@ -3,6 +3,7 @@ from bottle import route, run, template, request, get, post, static_file, defaul
 # from bokeh.resources import CDN
 # from bokeh.embed import file_html
 
+debug(True)
 
 @route('/')
 @route('/hello/<name>')
@@ -38,7 +39,6 @@ def create_app(db_path="app.db"):
         # or ip = request['REMOTE_ADDR']
         return template("request.environ.get('REMOTE_ADDR') Your IP is: {{ip}}", ip=ip)
     
-    debug(True)
     return default_app()
 
 

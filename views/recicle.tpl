@@ -24,7 +24,8 @@
   </div>
 
   <a href="#buttons" id="jump" class="jump" aria-label="{{t('jump')}}">↓</a>
-
+  
+<div id="overlay" disabled>LOADING</div>
   <script src="/static/app.js" defer></script>
 </body>
 </html>
