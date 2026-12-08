@@ -57,6 +57,7 @@ STRINGS = {
 "empty": "No recent pins.",
 "jump": "⬇️ Jump to bottom ⬇️",
 "loading": "Working on it...",
+"routes": "Routes"
     },
     "zh": {
         "heading": "事件簿",
@@ -74,6 +75,7 @@ STRINGS = {
 "empty": "最近还没有记录。",
 "jump": "⬇️ 跳到底部 ⬇️",
 "loading": "加载中...",
+"routes": "路由"
     },
 }
 

@@ -1,17 +1,10 @@
-from bottle import route, run, template, request, get, post, static_file, default_app, debug
+from bottle import route, run, template, request, get, post, static_file, default_app, debug, response, app
 # import a_missing_dates_bokeh_macd
 # from bokeh.resources import CDN
 # from bokeh.embed import file_html
 
 debug(True)
 
-@route('/')
-@route('/hello/<name>')
-def greet(name='Stranger'):
-    return template(
-        "home",
-        name=name,
-    )
 
 def create_app(db_path="app.db"):
     import z_database 
@@ -24,13 +17,6 @@ def create_app(db_path="app.db"):
     def serve_static(filepath):
         return static_file(filepath, root="./_static")
 
-    # @route('/macd')
-    # def macd():
-    #     import k_daily
-    #     # call api to update data
-    #     df = k_daily.main('sh.603259', years=5)  #  药明康德
-    #     html = file_html(a_missing_dates_bokeh_macd.macd(df), CDN, "my plot")
-    #     return html
 
 
     @route('/my_ip')
@@ -44,3 +30,17 @@ def create_app(db_path="app.db"):
 
 
 application = create_app()  # for WSGI servers like Gunicorn, uWSGI, mod_wsgi, etc.
+
+
+@get('/routes')
+def get_routes():
+    ip = request.environ.get('REMOTE_ADDR')
+    routes = [
+        {
+            'method': route.method,
+            'path': route.rule,
+        }
+        for route in application.routes
+    ]
+    from z_recicle import render
+    return render("routes", routes=routes, ip=ip)
