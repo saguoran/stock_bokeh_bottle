@@ -8,5 +8,8 @@
 </head>
 <body>
   {{!base}}
+
+% include('_overlay.tpl')
+<script src="/static/app.js" defer></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 % rebase('_base.tpl', title='RE:cicle Confess',)
+<nav><a href="/routes">/routes</a></nav>
     <main>
     <h1>The prison of my own sin, RE:cicle, will Record my life! This site's main goal is to fix my ADHD.</h1>
     

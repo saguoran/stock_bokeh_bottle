@@ -15,12 +15,14 @@ function watchButtons() {
   observer.observe(el);
 }
 
+if(jump){
 jump.addEventListener("click", (ev) => {
   ev.preventDefault();
   document.getElementById("buttons").scrollIntoView({ behavior: "smooth", block: "end" });
 });
+}
 
-content.addEventListener("submit", async (ev) => {
+content?.addEventListener("submit", async (ev) => {
   overlay.removeAttribute("disabled");
   ev.preventDefault();
   const btn = ev.submitter;
@@ -46,21 +48,23 @@ content.addEventListener("submit", async (ev) => {
     overlay.setAttribute("disabled", "");
   }
 });
+// const form = document.querySelector("form");
+// if(form){
+//   form.addEventListener("submit", (ev) => {
+//     if (form.dataset.busy) {          // second submit: block it
+//       ev.preventDefault();
+//       return;
+//     }
+//     form.dataset.busy = "1";
+//     btn.disabled = true;
+//   });
+// }
 
-  form.addEventListener("submit", (ev) => {
-    if (form.dataset.busy) {          // second submit: block it
-      ev.preventDefault();
-      return;
-    }
-    form.dataset.busy = "1";
-    btn.disabled = true;
-  });
-
-  // iOS Safari back/forward cache can restore the page with the button still disabled
-  window.addEventListener("pageshow", (ev) => {
-    if (ev.persisted) {
-      delete form.dataset.busy;
-      btn.disabled = false;
-    }
-  });
+//   // iOS Safari back/forward cache can restore the page with the button still disabled
+//   window.addEventListener("pageshow", (ev) => {
+//     if (ev.persisted) {
+//       delete form?.dataset.busy;
+//       btn.disabled = false;
+//     }
+//   });
 watchButtons();

@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS event_pins (
 @contextmanager
 def get_db():
     conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
+    conn.row_factory = sqlite3.Row  # this is what makes rows be Row objects
     conn.execute("PRAGMA foreign_keys = ON")  # must be set per connection
     try:
         yield conn

@@ -44,12 +44,13 @@ def create_session(conn, user_id):
 def get_session_user(conn, token):
     if not token:
         return None
-    return conn.execute(
-        """SELECT u.id, u.name, u.email
+    user = conn.execute(
+        """SELECT u.id, u.name, u.email, u.selected_events
            FROM sessions s JOIN users u ON u.id = s.user_id
            WHERE s.token = ? AND s.expires_at > datetime('now')""",
         (token,),
     ).fetchone()
+    return dict(user) if user else None
 
 def delete_session(conn, token):
     conn.execute("DELETE FROM sessions WHERE token = ?", (token,))

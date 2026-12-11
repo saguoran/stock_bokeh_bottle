@@ -1,3 +1,5 @@
+from xyzservices import data
+
 from bottle import route, request, response, template, redirect, get, post
 from z_auth import (hash_password, verify_password, create_session,
                   delete_session, purge_expired, SESSION_DAYS, get_session_user)
@@ -6,10 +8,17 @@ from z_database import get_db
 # Hashed once at startup, so an unknown email costs the same time as a wrong password
 DUMMY_HASH = hash_password("not-a-real-password")
 import z_i18n
+import json
 
-NEXT_PATHS = {"recicle": "/recicle", "login": "/login"}
+def current_user(conn):
+    return get_session_user(conn, request.get_cookie("session"))
+NEXT_PATHS = {"recicle": "/recicle", 
+              "login": "/login",
+              "routes": "/routes",
+              "settings": "/settings",
+              }
 
-@get("/lang/<code>")
+@route("/lang/<code>")
 def set_lang(code):
     if code in z_i18n.SUPPORTED:
         response.set_cookie(
@@ -22,7 +31,44 @@ def set_lang(code):
     redirect(NEXT_PATHS.get(request.query.get("next"), "/recicle"))
 
 
-@get("/login")
+
+@route("/settings")
+def settings():
+    with get_db() as conn:
+        events = []
+        user_events = []
+        user = current_user(conn)
+        print(user)
+        if not user:
+            redirect("/login")
+        events = [dict(row) for row in conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()]
+        if 'selected_events' in user and user['selected_events'] != 'null':
+            user_events = [int(x) for x in json.loads(user['selected_events'])]
+            order = {int(event_id): i for i, event_id in enumerate(user_events)}
+            events = sorted(
+                events,
+                key=lambda event: order.get(event['id'], float('inf'))
+            )
+        return render("settings", user=user, user_events=user_events, events=events)
+
+
+@post("/save_events")
+def save_events():
+    data = json.loads(request.forms.get('events', '[]'))
+    print(data)
+    with get_db() as conn:
+        user = current_user(conn)
+        if not user:
+            redirect("/login")
+        conn.execute(
+            'UPDATE users SET selected_events = ? WHERE id = ?',
+            (json.dumps(data), user["id"])
+        )
+    print("redirecting to /recicle")
+    redirect("/recicle")
+
+
+@route("/login")
 def login_form():
     notice = z_i18n.t(get_lang(), "expired") if request.query.get("expired") else None
     return render("login", error=None, username="", notice=notice)
@@ -92,8 +138,6 @@ def render(name, **ctx):
         **ctx,
     )
 
-def current_user(conn):
-    return get_session_user(conn, request.get_cookie("session"))
 
 def load_page(conn, user_id):
     events = conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()
@@ -102,14 +146,14 @@ def load_page(conn, user_id):
               datetime(p.recorded_at, '+8 hours') AS local_time
        FROM event_pins p JOIN events e ON e.id = p.event_id
        WHERE p.user_id = ?
-         AND date(p.recorded_at, '+8 hours') >= date('now', '+8 hours', '-3 days')
+         AND date(p.recorded_at, '+8 hours') >= date('now', '+8 hours', '-7 days')
            ORDER BY p.recorded_at ASC""",
         (user_id,),
     ).fetchall()
     return events, z_i18n.group_by_day(pins)
 
 
-@get("/recicle")
+@route("/recicle")
 def page():
     with get_db() as conn:
         user = current_user(conn)
@@ -117,6 +161,7 @@ def page():
             events, pins = load_page(conn, user["id"])
     if not user:
         redirect("/login")      # outside the with block, as before
+    print("rendering recicle page")
     return render("recicle", user=user, events=events, days=pins)
 
 
@@ -141,6 +186,20 @@ def pin():
     if fragment:
         return render("_content", events=events, days=days)
     redirect("/recicle")
+
+
+# @get("/settings")
+# def settings():
+#     user_id = current_user()          # your session lookup; None if not logged in
+#     if user_id is None:
+#         redirect("/login")
+
+#     db = get_db()
+#     events = db.execute("SELECT id, name FROM events ORDER BY id").fetchall()
+
+#     selected = get_selected_events(db, user_id)
+#     if selected is None:                 # never saved: opt-out default
+#         selected = {row[0] for row in events}
 
 
 # curl -i http://127.0.0.1:8000/recicle

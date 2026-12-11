@@ -20,8 +20,8 @@ def format_time(lang, clock):
     hour, minute, second = int(clock[0:2]), int(clock[3:5]), int(clock[6:8])
     hour12 = hour % 12 or 12
     if lang == "zh":
-        return f"{'上午' if hour < 12 else '下午'}{hour12:02d}:{minute:02d}:{second:02d}"
-    return f"{hour12:02d}:{minute:02d}:{second:02d}{'am' if hour < 12 else 'pm'}"
+        return f"{'上午' if hour < 12 else '下午'} {hour12:02d}:{minute:02d}:{second:02d}"
+    return f"{hour12:02d}:{minute:02d}:{second:02d} {'AM' if hour < 12 else 'PM'}"
 
 
 def group_by_day(rows):
@@ -42,7 +42,7 @@ def group_by_day(rows):
 
 STRINGS = {
     "en": {
-        "heading": "Events",
+        "events": "Events",
         "recent": "Recent pins",
         "col_event": "Event",
         "col_time": "Time (UTC+8)",
@@ -57,10 +57,11 @@ STRINGS = {
 "empty": "No recent pins.",
 "jump": "⬇️ Jump to bottom ⬇️",
 "loading": "Working on it...",
-"routes": "Routes"
+"routes": "Routes",
+"settings": "Settings"
     },
     "zh": {
-        "heading": "事件簿",
+        "events": "事件簿",
         "recent": "最近记录",
         "col_event": "事件",
         "col_time": "时间 (UTC+8)",
@@ -75,7 +76,8 @@ STRINGS = {
 "empty": "最近还没有记录。",
 "jump": "⬇️ 跳到底部 ⬇️",
 "loading": "加载中...",
-"routes": "路由"
+"routes": "路由",
+"settings": "设置"
     },
 }
 

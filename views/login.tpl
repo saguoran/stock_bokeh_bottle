@@ -1,5 +1,6 @@
 % rebase('_base.tpl', title=t('login'))
 % include('_lang', back='login')
+<nav><a href="/routes">/routes</a></nav>
   <h1>{{t('login')}}</h1>
 
   % if notice:
@@ -15,6 +16,6 @@
            autocomplete="username" required autofocus>
     <input type="password" name="password" placeholder="{{t('password')}}"
            autocomplete="current-password" required>
-    <button>{{t('login')}}</button>
+    <input type="submit" class='btn xl-padding' value="{{t('login')}}">
   </form>
 
