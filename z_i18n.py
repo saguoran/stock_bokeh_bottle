@@ -58,7 +58,12 @@ STRINGS = {
 "jump": "⬇️ Jump to bottom ⬇️",
 "loading": "Working on it...",
 "routes": "Routes",
-"settings": "Settings"
+"settings": "Settings",
+        "reset": "Reset",
+"save_events": "Save selected events",
+        "tutorial": "Tutorial",
+        "tutorial_li1": "Drag block to change the event order",
+        "tutorial_li2": "Tag block to enable or disable the event",
     },
     "zh": {
         "events": "事件簿",
@@ -77,7 +82,12 @@ STRINGS = {
 "jump": "⬇️ 跳到底部 ⬇️",
 "loading": "加载中...",
 "routes": "路由",
-"settings": "设置"
+"settings": "设置",
+        "reset": "重置",
+"save_events": "保存所选事件",
+    "tutorial": "教程",
+    "tutorial_li1": "拖动区块以调整事件顺序",
+    "tutorial_li2": "点击区块以启用或停用事件"
     },
 }
 

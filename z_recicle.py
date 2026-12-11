@@ -140,7 +140,6 @@ def render(name, **ctx):
 
 
 def load_page(conn, user_id):
-    events = conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()
     pins = conn.execute(
         """SELECT e.name AS event,
               datetime(p.recorded_at, '+8 hours') AS local_time
@@ -150,11 +149,21 @@ def load_page(conn, user_id):
            ORDER BY p.recorded_at ASC""",
         (user_id,),
     ).fetchall()
+    user = current_user(conn)
+    print(user)
+    if not user:
+        redirect("/login")
+    events = [dict(row) for row in conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()]
+    events_id = {event['id']: event for event in events}
+    if 'selected_events' in user and user['selected_events'] != 'null':
+        user_events = [int(x) for x in json.loads(user['selected_events'])]
+        events = map(lambda e: events_id[e], user_events)
     return events, z_i18n.group_by_day(pins)
 
 
+@route("/")
 @route("/recicle")
-def page():
+def recicle():
     with get_db() as conn:
         user = current_user(conn)
         if user:

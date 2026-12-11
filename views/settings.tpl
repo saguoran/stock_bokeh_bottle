@@ -18,23 +18,22 @@
     <button id="save_events_btn" class="btn l-padding">{{t('save_events')}}</button>
   </form>
   </div>
+  <section>
+<h1>{{t('tutorial')}}</h1>
+<ol>
+<li>{{t('tutorial_li1')}}</li>
+<li>{{t('tutorial_li2')}}</li>
+</ol>
+</section>
 <div id="sort_events" class="sort_events">
 % for index,event in enumerate(events):
-    <div  {{'disabled' if event['id'] not in user_events else ''}}  class="event_square" data-position="{{index}}" data-id="{{event['id']}}" data-name="{{event['name']}}">{{t(event['name'])}}</div>
+    <div  {{'disabled' if event['id'] not in user_events else ''}}  class="event_square" data-position="{{index}}" data-id="{{event['id']}}" data-name="{{event['name']}}">{{label(event['name'])}}</div>
 % end
 </div>
-
-<div id="sort_events2" class="sort_events">
-% for event in events:
-    <div >{{t(event['name'])}}</div>
-% end
-</div>
-
 
 <!-- jsDelivr :: Sortable :: Latest (https://www.jsdelivr.com/package/npm/sortablejs) -->
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 
-{{events}}
 <script>
 const list = document.getElementById('sort_events');
 new Sortable(sort_events, {
@@ -70,16 +69,6 @@ form.addEventListener("submit", async (ev) => {
     input.value = JSON.stringify(body);
     input.className = 'event-input';
     form.appendChild(input);
-//st response = await fetch('/save_events', {
-//       method: 'POST',
-//       headers: {
-//           'Content-Type': 'application/json'
-//       },
-//       body: JSON.stringify(body)
-//   });
-//
-//   console.log(response);
-        //const result = await response.json();
 
     overlay.setAttribute("disabled", "");
 });

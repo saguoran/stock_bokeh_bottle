@@ -3,7 +3,7 @@ from bottle import route, run, template, request, get, post, static_file, defaul
 # from bokeh.resources import CDN
 # from bokeh.embed import file_html
 
-debug(True)
+# debug(True)
 
 
 @route('/my_ip')
@@ -30,7 +30,6 @@ def create_app(db_path="app.db"):
 application = create_app()  # for WSGI servers like Gunicorn, uWSGI, mod_wsgi, etc.
 
 
-@route('/')
 @route('/routes')
 def get_routes():
     ip = request.environ.get('REMOTE_ADDR')

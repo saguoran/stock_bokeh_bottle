@@ -43,8 +43,11 @@ h2 {
 }
 
 li {
-    list-style: none;
     padding-left: 1rem;
+    list-style: none;    
+    &.event-li:nth-child(even){
+        background-color: #f0f0f0;
+    }
 }
 
 #buttons {
@@ -85,6 +88,9 @@ li {
         box-shadow: none;
     }
 }
+.l-height{
+    min-height: 80px;
+}
 
 .l-padding{
     padding: .5rem 1rem;
@@ -96,7 +102,7 @@ li {
 .latest::after {
     content: '';
     position: absolute;
-    inset: 5px;
+    inset: 1rem;
     transform: rotate(-5deg);
     /* horizontal slant */
     pointer-events: none;
@@ -257,7 +263,6 @@ blockquote {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.3rem;
-    border: 1px solid gray; 
     div{
         display: flex;
         justify-content: space-evenly;
