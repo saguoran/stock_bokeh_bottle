@@ -43,7 +43,7 @@ new Sortable(sort_events, {
 });
 document.addEventListener("click",(event)=>{
    if (event.target.matches('.event_square')) {
-    console.log(event.target);
+    //console.log(event.target);
         if(event.target.getAttribute("disabled")===""){
             event.target.removeAttribute("disabled");
             list.prepend(event.target);
@@ -56,11 +56,11 @@ document.addEventListener("click",(event)=>{
 });
 const form = document.querySelector("#save_events");
 form.addEventListener("submit", async (ev) => {
-
+    const overlay = document.getElementById("overlay");
   overlay.removeAttribute("disabled");
     
   const body = Array.from(document.querySelectorAll('[data-id]:not([disabled])')).map(node => node.dataset.id);
-  console.log(body);
+  //console.log(body); 
   //debugger;
 
    const input = document.createElement('input');

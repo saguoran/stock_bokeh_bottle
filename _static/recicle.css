@@ -11,9 +11,19 @@ body {
     color: #333;
     padding: 0.5rem 1rem;
     font-size: 20px;
-    background-color: #f8fafc;
+    background-color: whitesmoke;
 }
-.who{
+
+footer {
+    padding: 2rem 0rem 4rem 0rem;
+    color: #666;
+    display: flex;
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.who {
     font-weight: bold;
     padding: .5rem;
 }
@@ -26,6 +36,10 @@ h2 {
     font-size: 24px;
 }
 
+pre {
+    font-size: 12px;
+}
+
 .lang {
     font-size: x-large;
 }
@@ -35,7 +49,8 @@ h2 {
     justify-content: space-between;
     align-items: center;
 }
-.flex-end{
+
+.flex-end {
     display: flex;
     justify-content: end;
     align-items: center;
@@ -44,8 +59,9 @@ h2 {
 
 li {
     padding-left: 1rem;
-    list-style: none;    
-    &.event-li:nth-child(even){
+    list-style: none;
+
+    &.event-li:nth-child(even) {
         background-color: #f0f0f0;
     }
 }
@@ -60,7 +76,6 @@ li {
 
 .btn {
     text-decoration: none;
-    display: inline-block;
     border: solid 1px black;
     display: inline-flex;
     align-items: center;
@@ -76,26 +91,43 @@ li {
     background-color: crimson;
     transition: 200ms;
     box-shadow: 0 3px 5px -2px hsl(220 3% 15% / 6%), 0 7px 14px -5px hsl(220 3% 15% / 20%);
-    &:disabled{
+
+    &:disabled {
         background-color: gray;
         cursor: move;
     }
+
     &:hover {
         border: solid 1px #ccc;
     }
+
     &:active {
         background-color: darkred;
         box-shadow: none;
     }
 }
-.l-height{
+
+.btn-2 {
+    background-color: dodgerblue;
+
+    &:active {
+        background-color: darkblue;
+    }
+}
+
+.l-height {
     min-height: 80px;
 }
 
-.l-padding{
+.m-margin {
+    margin: .2rem;
+}
+
+.l-padding {
     padding: .5rem 1rem;
 }
-.xl-padding{
+
+.xl-padding {
     padding: 1rem 2rem;
 }
 
@@ -120,10 +152,12 @@ li {
     border: 1px solid GrayText;
     border-radius: 0.4rem;
     text-decoration: none;
+    opacity: 1;
+    transition: opacity 0.3s ease-in-out;
 }
 
 .jump[hidden] {
-    display: none;
+    opacity: 0;
 }
 
 form.login {
@@ -245,6 +279,7 @@ blockquote {
     justify-content: start;
     align-items: center;
     padding: 1rem 0.1rem;
+
     span {
         flex: 1;
     }
@@ -258,12 +293,13 @@ blockquote {
     }
 }
 
-.sort_events{
+.sort_events {
     margin-top: 2rem;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.3rem;
-    div{
+
+    div {
         display: flex;
         justify-content: space-evenly;
         align-items: center;
@@ -272,7 +308,110 @@ blockquote {
         border: 1px solid gray;
         height: 80px;
     }
-    div[disabled]{
+
+    div[disabled] {
         opacity: 0.5;
+    }
+}
+
+.select_disabled {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+
+    /* Optional: Prevents the cursor from changing to a text I-beam */
+    cursor: default;
+}
+
+#control_panel {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+
+    button {
+        height: 60px;
+    }
+}
+
+#game_frame {
+    margin-top: 1rem;
+    border: 1px solid black;
+    border-radius: 4px;
+    position: relative;
+    color: white;
+
+
+    #sever_marker {
+        position: absolute;
+        top: 2rem;
+        left: 5%;
+        height: 32px;
+        width: 32px;
+        transform: translateX(-50%);
+        background-color: white;
+        border-radius: 50%;
+
+        /* Animate the transform property */
+        transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    #start_btn_overlay {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.3);
+        display: flex;
+        justify-content: center;
+        align-items: start;
+
+        p {
+            margin-top: 6rem;
+            padding: 0.5rem 1rem;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: indigo;
+            border-radius: 4px;
+            border: 2px solid black;
+        }
+    }
+
+    #game_window {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 5fr;
+        grid-template-areas:
+            "header header"
+            "p1 p2";
+        #game_announcement {
+            background-color: brown;
+            font-weight: bolder;
+            grid-area: header;
+        }
+
+        #p1 {
+            grid-area: p1;
+            background-color: crimson;
+        }
+
+        #p2 {
+            grid-area: p2;
+            background-color: dodgerblue;
+        }
+
+        .player_card {
+            border: 1px solid black;
+            height: 400px;
+          
+            
+            .player {
+                font-size: 50px;
+            }
+
+
+
+            .wins {
+                font-size: 30px;
+            }
+        }
     }
 }

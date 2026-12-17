@@ -1,16 +1,23 @@
 const content = document.getElementById("content");
-const jump = document.getElementById("jump");
-const overlay = document.getElementById("overlay");
+var jump = document.getElementById("jump");
+var overlay = document.getElementById("overlay");
 
 
 let observer = null;
 function watchButtons() {
   if (!("IntersectionObserver" in window)) return;
   if (observer) observer.disconnect();
-  const el = document.getElementById("buttons");
+  const el = document.querySelector("footer");
   if (!el) return;
   observer = new IntersectionObserver(([entry]) => {
     jump.hidden = entry.isIntersecting;
+    setTimeout(_=>{
+      if(jump.hidden){
+      jump.style.display = "none";
+    }else{
+      jump.style.display = "block";
+    }}, 300
+  )
   });
   observer.observe(el);
 }
@@ -18,7 +25,7 @@ function watchButtons() {
 if(jump){
 jump.addEventListener("click", (ev) => {
   ev.preventDefault();
-  document.getElementById("buttons").scrollIntoView({ behavior: "smooth", block: "end" });
+  document.querySelector("footer").scrollIntoView({ behavior: "smooth", block: "end" });
 });
 }
 
@@ -48,23 +55,4 @@ content?.addEventListener("submit", async (ev) => {
     overlay.setAttribute("disabled", "");
   }
 });
-// const form = document.querySelector("form");
-// if(form){
-//   form.addEventListener("submit", (ev) => {
-//     if (form.dataset.busy) {          // second submit: block it
-//       ev.preventDefault();
-//       return;
-//     }
-//     form.dataset.busy = "1";
-//     btn.disabled = true;
-//   });
-// }
-
-//   // iOS Safari back/forward cache can restore the page with the button still disabled
-//   window.addEventListener("pageshow", (ev) => {
-//     if (ev.persisted) {
-//       delete form?.dataset.busy;
-//       btn.disabled = false;
-//     }
-//   });
 watchButtons();

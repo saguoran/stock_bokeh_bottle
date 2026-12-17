@@ -64,6 +64,8 @@ STRINGS = {
         "tutorial": "Tutorial",
         "tutorial_li1": "Drag block to change the event order",
         "tutorial_li2": "Tag block to enable or disable the event",
+        "ping_pong": "Ping Pong",
+        "refresh": "Refresh",
     },
     "zh": {
         "events": "事件簿",
@@ -84,10 +86,12 @@ STRINGS = {
 "routes": "路由",
 "settings": "设置",
         "reset": "重置",
-"save_events": "保存所选事件",
-    "tutorial": "教程",
-    "tutorial_li1": "拖动区块以调整事件顺序",
-    "tutorial_li2": "点击区块以启用或停用事件"
+        "save_events": "保存所选事件",
+        "tutorial": "教程",
+        "tutorial_li1": "拖动区块以调整事件顺序",
+        "tutorial_li2": "点击区块以启用或停用事件",
+        "ping_pong": "乒乓",
+        "refresh": "刷新",
     },
 }
 

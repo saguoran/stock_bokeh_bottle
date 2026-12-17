@@ -7,7 +7,9 @@ CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     name          TEXT NOT NULL,
     email         TEXT NOT NULL UNIQUE,
-    password_hash TEXT
+    password_hash TEXT,
+    selected_events TEXT
+  CHECK (selected_events IS NULL OR json_valid(selected_events)));
 );
 
 CREATE TABLE IF NOT EXISTS sessions (

@@ -16,6 +16,7 @@ NEXT_PATHS = {"recicle": "/recicle",
               "login": "/login",
               "routes": "/routes",
               "settings": "/settings",
+              "ping_pong": "/ping_pong",
               }
 
 @route("/lang/<code>")
@@ -30,6 +31,36 @@ def set_lang(code):
         )
     redirect(NEXT_PATHS.get(request.query.get("next"), "/recicle"))
 
+from functools import wraps
+from urllib.parse import quote, urlsplit
+from bottle import request, redirect
+
+def safe_next(target, default="/"):
+    """Accept only same-site paths like /ping_pong?x=1."""
+    if not target:
+        return default
+    if not target.startswith("/") or target.startswith("//"):
+        return default
+    if "\\" in target or any(ord(c) < 32 for c in target):
+        return default
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc:
+        return default
+    return target
+
+def current_path():
+    qs = request.query_string
+    return request.path + ("?" + qs if qs else "")
+
+def login_required(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        with get_db() as conn:
+            if current_user(conn) is None:
+                nxt = current_path() if request.method == "GET" else "/"
+                redirect("/login?next=" + quote(nxt, safe=""))
+        return view(*args, **kwargs)
+    return wrapper
 
 
 @route("/settings")
@@ -42,7 +73,7 @@ def settings():
         if not user:
             redirect("/login")
         events = [dict(row) for row in conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()]
-        if 'selected_events' in user and user['selected_events'] != 'null':
+        if 'selected_events' in user and user['selected_events'] != 'null' and user['selected_events']:
             user_events = [int(x) for x in json.loads(user['selected_events'])]
             order = {int(event_id): i for i, event_id in enumerate(user_events)}
             events = sorted(
@@ -70,8 +101,9 @@ def save_events():
 
 @route("/login")
 def login_form():
+    nxt = safe_next(request.query.getunicode("next"))
     notice = z_i18n.t(get_lang(), "expired") if request.query.get("expired") else None
-    return render("login", error=None, username="", notice=notice)
+    return render("login", error=None, username="", notice=notice, next=nxt)
 
 
 @post("/login")
@@ -104,7 +136,8 @@ def login_submit():
         samesite="Lax",
         secure=request.urlparts.scheme == "https",
     )
-    redirect("/recicle")
+    nxt = safe_next(request.query.getunicode("next"))
+    redirect(nxt or "/recicle")
 
 @post("/logout")
 def logout():
@@ -155,7 +188,8 @@ def load_page(conn, user_id):
         redirect("/login")
     events = [dict(row) for row in conn.execute("SELECT id, name FROM events ORDER BY id").fetchall()]
     events_id = {event['id']: event for event in events}
-    if 'selected_events' in user and user['selected_events'] != 'null':
+    print(user)
+    if 'selected_events' in user and user['selected_events'] != 'null' and user['selected_events']:
         user_events = [int(x) for x in json.loads(user['selected_events'])]
         events = map(lambda e: events_id[e], user_events)
     return events, z_i18n.group_by_day(pins)
@@ -163,13 +197,14 @@ def load_page(conn, user_id):
 
 @route("/")
 @route("/recicle")
+@login_required
 def recicle():
     with get_db() as conn:
         user = current_user(conn)
         if user:
             events, pins = load_page(conn, user["id"])
-    if not user:
-        redirect("/login")      # outside the with block, as before
+    # if not user:
+    #     redirect("/login")      # outside the with block, as before
     print("rendering recicle page")
     return render("recicle", user=user, events=events, days=pins)
 

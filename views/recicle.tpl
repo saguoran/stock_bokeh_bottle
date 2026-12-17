@@ -15,4 +15,3 @@
     <div id="content" data-save-failed="{{t('save_failed')}}">
     % include('_content', events=events, days=days)
   </div>
-  <a href="#buttons" id="jump" class="jump" aria-label="{{t('jump')}}">↓</a>
