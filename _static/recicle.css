@@ -353,7 +353,7 @@ blockquote {
         border-radius: 50%;
 
         /* Animate the transform property */
-        transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        /* transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1); */
     }
 
     #start_btn_overlay {
@@ -400,13 +400,18 @@ blockquote {
 
         .player_card {
             border: 1px solid black;
-            height: 400px;
           
-            
+
             .player {
                 font-size: 50px;
             }
 
+
+            
+            .score {
+                font-size: 150px;
+                text-align: center;
+            }
 
 
             .wins {
